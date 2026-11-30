@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAG 知识库问答</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>📚 RAG 知识库问答</h1>
+      <a class="back-link" href="index.html">← 返回导航</a>
+    </div>
+
+    <div class="rag-layout">
+      <!-- 左侧：知识库文件管理 -->
+      <section class="card">
+        <h2>知识库文件</h2>
+        <input type="file" id="fileInput" accept=".txt,.md,.pdf" style="display:none">
+        <button class="btn" id="uploadBtn" style="width:100%">+ 上传文件（TXT / MD / PDF，≤5MB）</button>
+        <p class="hint" id="uploadHint"></p>
+        <div id="docList" style="margin-top:12px"></div>
+      </section>
+
+      <!-- 右侧：问答区 -->
+      <section class="card">
+        <h2>知识库问答</h2>
+        <div class="chat-box" id="chatBox">
+          <div class="msg ai"><div class="bubble">你好！请先上传知识库文件，然后向我提问。回答将基于你上传的私有知识，并标注引用来源。</div></div>
+        </div>
+        <div class="ask-row">
+          <textarea id="questionInput" placeholder="输入问题，Enter 发送（Shift+Enter 换行）"></textarea>
+          <button class="btn" id="askBtn">发送</button>
+        </div>
+        <p class="error-tip" id="errorTip"></p>
+      </section>
+    </div>
+  </div>
+  <footer class="page-footer">发送给大模型的提示词与返回内容见后端终端日志与浏览器控制台</footer>
+  <script src="js/common.js"></script>
+  <script src="js/rag.js"></script>
+</body>
+</html>

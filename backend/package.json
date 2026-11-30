@@ -1,0 +1,19 @@
+{
+  "name": "llm-app-backend",
+  "version": "1.0.0",
+  "description": "LLM应用设计后端中间层：API Key 保管、请求转发、跨域处理、统一响应",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.11.0",
+    "pdf-parse": "^1.1.1"
+  },
+  "license": "MIT"
+}

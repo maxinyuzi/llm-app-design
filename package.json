@@ -1,0 +1,10 @@
+{
+  "name": "llm-app-design",
+  "version": "1.0.0",
+  "description": "《高级网页设计I》LLM应用设计实验：RAG 知识库问答 + Harness Engineering 结构化输出",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js"
+  },
+  "license": "MIT"
+}

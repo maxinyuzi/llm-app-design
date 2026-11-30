@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商业评论情感分析（Harness Engineering）</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>🏷️ 商业评论情感分析</h1>
+      <a class="back-link" href="index.html">← 返回导航</a>
+    </div>
+
+    <div class="analyze-layout">
+      <!-- 左侧：输入与分析结果 -->
+      <section class="card">
+        <h2>评论分析</h2>
+        <textarea id="commentInput" rows="5" placeholder="粘贴一条中文购物评论，例如：这个品牌的酸奶味道很浓，包装也严实，就是物流慢了两天。"></textarea>
+        <div style="margin-top:12px; display:flex; gap:10px;">
+          <button class="btn" id="analyzeBtn">开始分析</button>
+          <button class="btn btn-ghost" id="fillDemo">填入示例</button>
+        </div>
+        <p class="hint">模型将输出结构化 JSON：情感极性、置信度、评论维度、实体、摘要、人工复核标记（置信度 &lt; 0.6 自动标记）。</p>
+        <p class="error-tip" id="errorTip"></p>
+
+        <div id="resultArea" style="display:none; margin-top:16px;">
+          <h2>分析结果</h2>
+          <div class="result-grid">
+            <div class="result-item">
+              <div class="label">情感极性 sentiment</div>
+              <div class="value" id="rSentiment"></div>
+            </div>
+            <div class="result-item">
+              <div class="label">置信度 confidence</div>
+              <div class="value" id="rConfidence"></div>
+            </div>
+            <div class="result-item full">
+              <div class="label">评论维度 aspects</div>
+              <div class="value" id="rAspects"></div>
+            </div>
+            <div class="result-item full">
+              <div class="label">实体 entities</div>
+              <div class="value" id="rEntities"></div>
+            </div>
+            <div class="result-item full">
+              <div class="label">一句话摘要 summary</div>
+              <div class="value" id="rSummary"></div>
+            </div>
+          </div>
+          <p class="hint" id="rMeta"></p>
+          <h2 style="margin-top:16px">模型原始 JSON 输出</h2>
+          <div class="json-view" id="rJson"></div>
+        </div>
+      </section>
+
+      <!-- 右侧：历史记录 -->
+      <section class="card">
+        <h2>历史分析记录</h2>
+        <div id="recordList"><p class="hint">暂无记录</p></div>
+      </section>
+    </div>
+  </div>
+  <footer class="page-footer">发送给大模型的提示词与返回内容见后端终端日志与浏览器控制台</footer>
+  <script src="js/common.js"></script>
+  <script src="js/harness.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+# 接口清单（yuan_interface.md）
+
+所有接口以 `/api/` 为前缀，响应统一格式：`{ "code": 0, "msg": "提示信息", "data": { } }`，code=0 成功，非 0 失败。
+服务地址：`http://localhost:8325`（端口为学号后三位，可在 .env 修改）。
+
+## 1. 基础对话
+
+### POST /api/ai/chat
+
+发送消息并获得大模型回复；数据库可用时消息自动落库。
+
+请求体：
+
+```json
+{ "messages": [{ "role": "user", "content": "你好，介绍一下你自己" }] }
+```
+
+响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "reply": "你好！我是一个 AI 助手……",
+    "sessionId": 1,
+    "usage": { "prompt_tokens": 25, "completion_tokens": 120, "total_tokens": 145 }
+  }
+}
+```
+
+错误码：1001 messages 为空；1002 消息格式错误；5001 大模型调用失败；5002 密钥无效；5003 限流；5005 API Key 未配置。
+
+### GET /api/ai/sessions
+
+会话列表（最近 50 条）。响应 `data`: `[{ "id": 1, "title": "...", "created_at": "..." }]`
+
+### GET /api/ai/sessions/:id/messages
+
+历史消息回放。响应 `data`: `[{ "role": "user", "content": "...", "created_at": "..." }]`
+
+## 2. RAG 知识库
+
+### POST /api/rag/upload
+
+上传知识库文件（multipart/form-data，字段名 `file`，仅 txt/md/pdf，≤5MB）。文件保存、解析、切分、向量化入库。
+
+响应示例：
+
+```json
+{ "code": 0, "msg": "上传成功，已切分为 12 个片段并完成向量化", "data": { "id": 3, "name": "售后政策.txt", "chunkCount": 12 } }
+```
+
+错误码：4001 未收到文件；4002 格式不支持；5001 入库失败（含向量化失败）。
+
+### GET /api/rag/documents
+
+文件列表。响应 `data`: `[{ "id": 1, "name": "售后政策.txt", "size": 512, "ext": ".txt", "status": "ready", "chunk_count": 3, "created_at": "..." }]`
+
+### DELETE /api/rag/documents/:id
+
+删除文档及其全部片段与磁盘文件。响应 `data`: `{ "id": 1 }`
+
+### POST /api/rag/ask
+
+知识库问答：Top-3 检索 → 拼装上下文 → 生成回答。
+
+请求体：
+
+```json
+{ "question": "商品几天内可以退货？" }
+```
+
+响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "answer": "根据知识库，普通商品自签收之日起 7 天内可无理由退货……\n引用来源：片段1",
+    "sources": [
+      { "docName": "售后政策.txt", "seq": 1, "score": 0.8123, "excerpt": "普通商品自签收之日起……" }
+    ]
+  }
+}
+```
+
+错误码：4004 question 为空；5001 检索/生成失败。
+
+## 3. Harness Engineering（结构化输出）
+
+### POST /api/harness/analyze
+
+商业评论情感分类：自然语言 → 结构化 JSON。含解析校验、最多 2 次自动重试、兜底结果。
+
+请求体：
+
+```json
+{ "comment": "这个品牌的酸奶味道很浓，包装也严实，就是物流慢了两天。" }
+```
+
+响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "sentiment": "positive",
+    "confidence": 0.88,
+    "aspects": ["口味", "包装", "物流"],
+    "entities": [{ "name": "酸奶", "type": "product" }],
+    "summary": "整体满意，物流较慢。",
+    "need_review": false,
+    "attempts": 1
+  }
+}
+```
+
+错误码：3001 comment 为空；3002 超过 500 字；5001 大模型调用失败。
+兜底：解析重试耗尽时返回 `sentiment=neutral, confidence=0, need_review=true`，msg 提示“已返回兜底结果”。
+
+### GET /api/harness/schema
+
+返回约定的 JSON 结构与 system prompt（供前端展示）。
+
+### GET /api/harness/records
+
+历史分析记录（最近 50 条）。响应 `data`: `[{ "id": 1, "comment": "...", "sentiment": "positive", "confidence": 0.88, "aspects": [...], "entities": [...], "summary": "...", "need_review": 0, "attempts": 1, "created_at": "..." }]`
+
+## 变更记录
+
+- 2026-11-30：初版接口清单（基础对话 3 个、RAG 4 个、Harness 3 个，共 10 个接口）。
