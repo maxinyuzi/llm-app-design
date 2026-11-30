@@ -2,6 +2,7 @@ node_modules/
 backend/.env
 backend/uploads/*
 !backend/uploads/.gitkeep
+.trae-html-share-packages/
 *.log
 .DS_Store
 Thumbs.db
