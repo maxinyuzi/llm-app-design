@@ -8,14 +8,14 @@ const llm = require('./llm');
 const OUTPUT_SCHEMA = `{
   "sentiment": "positive | neutral | negative",   // 情感极性，三选一
   "confidence": 0.93,                             // 置信度，0~1 的小数
-  "aspects": ["物流", "包装", "口味"],            // 评论涉及的维度，数组，可为空
-  "entities": [{ "name": "某某品牌", "type": "brand | product | store | person" }],
+  "aspects": ["内容质量", "剪辑", "弹幕氛围"],    // 评论涉及的维度，数组，可为空
+  "entities": [{ "name": "某某UP主", "type": "up | video | anime | brand | vtuber" }],
   "summary": "一句话摘要，不超过 30 字",
   "need_review": false                            // 置信度低于 0.6 时应为 true
 }`;
 
-const SYSTEM_PROMPT = `你是一名电商评论分析引擎，负责对商业评论做情感分类与实体抽取。
-你的任务：阅读一条中文购物评论，输出符合下面 JSON 结构的分析结果，除 JSON 外不要输出任何其他文字。
+const SYSTEM_PROMPT = `你是哔哩哔哩（B站）视频评论分析引擎，负责对B站评论区内容做情感分类与实体抽取。
+你的任务：阅读一条B站视频评论/弹幕，输出符合下面 JSON 结构的分析结果，除 JSON 外不要输出任何其他文字。
 
 输出 JSON 结构（字段名与类型必须完全一致）：
 ${OUTPUT_SCHEMA}
@@ -23,8 +23,8 @@ ${OUTPUT_SCHEMA}
 约束：
 1. sentiment 只能取 positive / neutral / negative 之一。
 2. confidence 是 0~1 的小数，表示你对判断的确信程度。
-3. aspects 从 [物流, 包装, 口味, 质量, 价格, 服务, 外观, 性能] 中选取，没有则为空数组 []。
-4. entities 提取评论中出现的品牌、商品、店铺或人名，没有则为空数组 []。
+3. aspects 从 [内容质量, 剪辑, 画质, 音效, UP主, 弹幕氛围, 更新频率, 官方运营] 中选取，没有则为空数组 []。
+4. entities 提取评论中出现的 UP主、视频、番剧、品牌或虚拟主播名称，没有则为空数组 []。
 5. need_review：confidence < 0.6 时为 true，否则为 false。
 6. 只输出一个合法 JSON 对象，不要输出 markdown 代码块标记或解释文字。`;
 
@@ -32,31 +32,31 @@ ${OUTPUT_SCHEMA}
 const FEW_SHOT = [
   {
     role: 'user',
-    content: '这个品牌的酸奶味道很浓，包装也严实，就是物流慢了两天。'
+    content: 'UP主剪辑太强了，节奏紧凑不拖沓，就是更新太慢，一周一更等得好辛苦。'
   },
   {
     role: 'assistant',
     content: JSON.stringify({
       sentiment: 'positive',
       confidence: 0.88,
-      aspects: ['口味', '包装', '物流'],
-      entities: [{ name: '酸奶', type: 'product' }],
-      summary: '整体满意，物流较慢。',
+      aspects: ['内容质量', '剪辑', '更新频率'],
+      entities: [{ name: 'UP主', type: 'up' }],
+      summary: '剪辑出色，更新偏慢。',
       need_review: false
     })
   },
   {
     role: 'user',
-    content: '客服态度差，问了三遍才回复，商品描述和实物不符，再也不买了。'
+    content: '标题党，视频内容和封面完全不符，画质还糊得像马赛克，取关了。'
   },
   {
     role: 'assistant',
     content: JSON.stringify({
       sentiment: 'negative',
       confidence: 0.95,
-      aspects: ['服务', '质量'],
+      aspects: ['内容质量', '画质'],
       entities: [],
-      summary: '服务差，货不对板。',
+      summary: '标题党，画质差，已取关。',
       need_review: false
     })
   }

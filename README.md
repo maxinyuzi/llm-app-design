@@ -8,7 +8,7 @@ n'n'n'n'n'n'n'n'n'nnnnnnnnnnn# LLM应用设计 —— RAG 知识库问答 + Harn
 |------|------|
 | 导航页 | 项目入口，跳转到两个功能页 |
 | RAG 知识库 | 文件上传（TXT/MD/PDF ≤5MB）、格式校验、文本解析与切分、向量化入库、Top-3 检索问答、引用来源标注、文件删除 |
-| Harness Engineering | 商业评论情感分类 + 实体抽取，输出结构化 JSON（sentiment/confidence/aspects/entities/summary/need_review），含字段与类型校验、失败自动重试（≤2 次）、兜底结果 |
+| Harness Engineering | 哔哩哔哩视频评论情感分类 + 实体抽取，输出结构化 JSON（sentiment/confidence/aspects/entities/summary/need_review），含字段与类型校验、失败自动重试（≤2 次）、兜底结果 |
 | 基础对话 | /api/ai/chat 基础对话接口（连通性验证用），消息落库与历史回放 |
 
 ## 环境要求

@@ -5,7 +5,7 @@ const errorTip = document.getElementById('errorTip');
 const resultArea = document.getElementById('resultArea');
 const recordList = document.getElementById('recordList');
 
-const DEMO_COMMENT = '这个品牌的酸奶味道很浓，包装也严实，就是物流慢了两天。';
+const DEMO_COMMENT = 'UP主剪辑太强了，节奏紧凑不拖沓，就是更新太慢，一周一更等得好辛苦。';
 
 // 示例评论：点击填入输入框
 document.getElementById('demoChips').addEventListener('click', (e) => {

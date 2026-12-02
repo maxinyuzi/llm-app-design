@@ -75,12 +75,12 @@ mysql -u root -p < backend/sql/init.sql
 
 ## 测试数据说明
 
-`init.sql` 内置测试数据共 16 行（满足 ≥8 条要求）：
+`init.sql` 内置测试数据共 16 行（满足 ≥8 条要求，均为哔哩哔哩场景）：
 
-- chat_sessions：2 条（RAG 检索原理咨询、退货政策咨询）
-- chat_messages：6 条（两个会话的问答对）
-- kb_documents：2 条（售后政策.txt、产品说明书.txt，状态 ready；实际向量由上传接口生成，测试行不含 embedding）
-- analyze_records：6 条（正/负/中性评论及一条低置信度 need_review=1 样例）
+- chat_sessions：2 条（RAG 检索原理咨询、B站投稿规范咨询）
+- chat_messages：6 条（两个会话的问答对，含 B站创作规范问答）
+- kb_documents：2 条（B站社区规则.txt、创作规范与投稿须知.txt，状态 ready；实际向量由上传接口生成，测试行不含 embedding）
+- analyze_records：6 条（B站视频评论正/负/中性样例及一条低置信度 need_review=1 样例）
 
 > 注意：kb_chunks 表的 embedding 由上传接口实时调用向量化 API 生成，SQL 测试数据不写入该表；kb_documents 的两条测试行仅用于演示列表展示，如需真实问答请通过页面上传文件入库。
 

@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>商业评论情感分析（Harness Engineering）</title>
+  <title>B站评论情感分析（Harness Engineering）</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <div class="container">
     <div class="topbar">
-      <h1>🏷️ 商业评论情感分析</h1>
+      <h1>🏷️ B站评论情感分析</h1>
       <a class="back-link" href="index.html">← 返回导航</a>
     </div>
 
@@ -17,17 +17,17 @@
       <!-- 左侧：输入与分析结果 -->
       <section class="card">
         <h2>评论分析</h2>
-        <textarea id="commentInput" rows="5" placeholder="粘贴一条中文购物评论，例如：这个品牌的酸奶味道很浓，包装也严实，就是物流慢了两天。"></textarea>
+        <textarea id="commentInput" rows="5" placeholder="粘贴一条B站视频评论或弹幕，例如：UP主剪辑太强了，节奏紧凑不拖沓，就是更新太慢。"></textarea>
         <div class="chips" id="demoChips">
-          <span class="chip" data-c="这个品牌的酸奶味道很浓，包装也严实，就是物流慢了两天。">😊 好评示例</span>
-          <span class="chip" data-c="客服态度差，问了三遍才回复，商品描述和实物不符，再也不买了。">😠 差评示例</span>
-          <span class="chip" data-c="东西一般般，能用但是没什么惊喜。">😐 中评示例</span>
+          <span class="chip" data-c="UP主剪辑太强了，节奏紧凑不拖沓，就是更新太慢，一周一更等得好辛苦。">😊 好评示例</span>
+          <span class="chip" data-c="标题党，视频内容和封面完全不符，画质还糊得像马赛克，取关了。">😠 差评示例</span>
+          <span class="chip" data-c="这期视频中规中矩，没什么惊喜也没什么槽点。">😐 中评示例</span>
           <span class="chip" data-c="感觉还行吧，说不清楚好坏。">🤔 模糊语义（触发人工复核）</span>
         </div>
         <div style="margin-top:14px; display:flex; gap:10px;">
           <button class="btn" id="analyzeBtn">开始分析</button>
         </div>
-        <p class="hint">模型输出结构化 JSON：<b>sentiment</b> 情感极性（三选一）、<b>confidence</b> 置信度（0~1）、<b>aspects</b> 评论维度、<b>entities</b> 实体、<b>summary</b> 一句话摘要、<b>need_review</b> 人工复核标记（置信度 &lt; 0.6 自动置为 true）。解析失败自动把校验错误反馈给模型重试，最多 2 次，重试耗尽返回兜底结果。</p>
+        <p class="hint">模型输出结构化 JSON：<b>sentiment</b> 情感极性（三选一）、<b>confidence</b> 置信度（0~1）、<b>aspects</b> 评论维度（内容质量/剪辑/画质/音效/UP主/弹幕氛围等）、<b>entities</b> 实体（UP主/视频/番剧/品牌/虚拟主播）、<b>summary</b> 一句话摘要、<b>need_review</b> 人工复核标记（置信度 &lt; 0.6 自动置为 true）。解析失败自动把校验错误反馈给模型重试，最多 2 次，重试耗尽返回兜底结果。</p>
         <p class="error-tip" id="errorTip"></p>
 
         <div id="resultArea" style="display:none; margin-top:18px;">
@@ -69,7 +69,7 @@
       </section>
     </div>
   </div>
-  <footer class="page-footer">《高级网页设计I》LLM应用设计实验 · Harness Engineering 结构化输出 · 发送给大模型的提示词与返回内容见后端终端日志与浏览器控制台</footer>
+  <footer class="page-footer">《高级网页设计I》LLM应用设计实验 · 哔哩哔哩评论 Harness Engineering 结构化输出 · 发送给大模型的提示词与返回内容见后端终端日志与浏览器控制台</footer>
   <script src="js/common.js"></script>
   <script src="js/harness.js"></script>
 </body>
