@@ -3,36 +3,56 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RAG 知识库问答</title>
+  <title>B站知识库问答（RAG）</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="container">
+
+  <header class="page-header">
+    <h1>📚 B站知识库问答（RAG）</h1>
+    <div class="sub">上传 B站社区规则、创作规范等文档 → 向量化入库 → 提问时 Top-3 检索 → 带引用来源回答</div>
+    <div class="header-tags">
+      <span>切分：500 字/段</span>
+      <span>向量：BAAI/bge-m3</span>
+      <span>检索：余弦相似度 Top-3</span>
+    </div>
+  </header>
+
+  <main class="container">
     <div class="topbar">
-      <h1>📚 RAG 知识库问答</h1>
+      <h1>💬 弹幕风问答</h1>
       <a class="back-link" href="index.html">← 返回导航</a>
     </div>
 
     <div class="rag-layout">
-      <!-- 左侧：知识库文件管理 -->
-      <section class="card">
-        <h2>知识库文件</h2>
-        <input type="file" id="fileInput" accept=".txt,.md,.pdf" style="display:none">
-        <button class="btn" id="uploadBtn" style="width:100%">+ 上传文件（TXT / MD / PDF，≤5MB）</button>
-        <p class="hint" id="uploadHint"></p>
-        <div class="stat-row">
-          <div class="stat"><div class="num" id="statDocs">0</div><div class="lbl">文档数</div></div>
-          <div class="stat"><div class="num" id="statChunks">0</div><div class="lbl">向量片段</div></div>
+      <!-- 左侧：知识库管理 -->
+      <aside>
+        <div class="card">
+          <h2>上传知识库文件</h2>
+          <form id="uploadForm">
+            <input type="file" id="fileInput" accept=".txt,.md,.pdf" style="display:none">
+            <button type="button" class="btn btn-ghost" id="pickBtn" style="width:100%">📄 选择文件（TXT / MD / PDF，≤5MB）</button>
+            <div class="hint" id="fileName" style="margin:6px 0 10px">尚未选择文件</div>
+            <button type="submit" class="btn" id="uploadBtn" style="width:100%">⬆️ 上传并向量化入库</button>
+          </form>
+          <div class="error-tip" id="uploadError"></div>
+          <div class="stat-row">
+            <div class="stat"><div class="num" id="docCount">0</div><div class="lbl">文档数</div></div>
+            <div class="stat"><div class="num" id="chunkCount">0</div><div class="lbl">向量片段</div></div>
+          </div>
         </div>
-        <div id="docList" style="margin-top:14px"></div>
-        <p class="hint">上传后系统自动完成：文本解析 → 切分（500 字符/50 重叠）→ bge-m3 向量化入库。检索时返回 Top-3 最相关片段。</p>
-      </section>
 
-      <!-- 右侧：问答区 -->
+        <div class="card">
+          <h2>知识库文档</h2>
+          <div id="docList"><div class="hint">暂无文档，请先上传。</div></div>
+        </div>
+      </aside>
+
+      <!-- 右侧：问答 -->
       <section class="card">
-        <h2>知识库问答</h2>
+        <h2>开始提问</h2>
         <div class="chat-box" id="chatBox">
-          <div class="msg ai"><div class="bubble">你好！请先上传知识库文件（如 B站社区规则、创作规范、视频文案等），然后向我提问。回答将基于你上传的私有知识生成，并标注引用来源（文档名、片段序号、相似度）。</div></div>
+          <div class="msg ai"><div class="bubble">你好！请先上传知识库文件（如 B站社区规则、创作规范、投稿须知等），然后向我提问。回答将基于你上传的私有知识生成，并标注引用来源（文档名、片段序号、相似度）。</div></div>
         </div>
         <div class="chips" id="sampleChips">
           <span class="chip" data-q="知识库里B站社区规则主要讲了什么？">📖 B站社区规则讲了什么？</span>
@@ -40,15 +60,17 @@
           <span class="chip" data-q="UP主投稿有哪些注意事项或违规情形？">⚠️ 投稿有哪些注意事项？</span>
         </div>
         <div class="ask-row">
-          <textarea id="questionInput" placeholder="输入问题，Enter 发送（Shift+Enter 换行）"></textarea>
+          <textarea id="questionInput" placeholder="例如：B站投稿视频封面和标题有什么规范？（Enter 发送，Shift+Enter 换行）"></textarea>
           <button class="btn" id="askBtn">发送</button>
         </div>
-        <p class="error-tip" id="errorTip"></p>
-        <p class="hint">工作原理：问题向量化 → 与知识库片段计算余弦相似度 → Top-3 片段拼入提示词 → 模型仅依据片段作答。发送给大模型的提示词与返回内容见后端终端日志与浏览器控制台。</p>
+        <div class="error-tip" id="askError"></div>
+        <p class="hint">工作原理：问题 → bge-m3 向量化 → 与全部片段算余弦相似度 → 取 Top-3 → 拼装进提示词 → 大模型基于片段回答并标注引用来源。发送给大模型的提示词与回复见后端终端日志（取证截图用）。</p>
       </section>
     </div>
-  </div>
-  <footer class="page-footer">《高级网页设计I》LLM应用设计实验 · RAG 知识库问答</footer>
+  </main>
+
+  <footer class="page-footer">《高级网页设计I》LLM应用设计实验 · RAG 知识库管理（第二类） · 业务场景：哔哩哔哩社区规则与创作规范</footer>
+
   <script src="js/common.js"></script>
   <script src="js/rag.js"></script>
 </body>

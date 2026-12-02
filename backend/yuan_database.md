@@ -1,6 +1,7 @@
 # 数据库文档（yuan_database.md）
 
 > 仅凭本文档与 `backend/sql/init.sql` 即可重建数据库并复现全部数据。
+> 业务场景：哔哩哔哩（B站）知识库问答与评论分析。
 
 ## 环境要求
 
@@ -33,7 +34,7 @@ mysql -u root -p < backend/sql/init.sql
 | content | TEXT | 消息内容 |
 | created_at | DATETIME | 时间 |
 
-### 3. kb_documents —— RAG 知识库文档表
+### 3. kb_documents —— RAG 知识库文档表（B站文档）
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -57,16 +58,16 @@ mysql -u root -p < backend/sql/init.sql
 | embedding | JSON | BAAI/bge-m3 向量（JSON 数组） |
 | created_at | DATETIME | 时间 |
 
-### 5. analyze_records —— Harness 评论分析记录表
+### 5. analyze_records —— B站评论分析记录表
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | id | INT AI PK | 记录 ID |
-| comment | TEXT | 原始评论 |
+| comment | TEXT | 原始评论/弹幕 |
 | sentiment | VARCHAR(10) | positive / neutral / negative |
 | confidence | DOUBLE | 置信度 0~1 |
-| aspects | JSON | 评论维度数组 |
-| entities | JSON | 实体数组 [{name,type}] |
+| aspects | JSON | 评论维度数组（内容质量/剪辑/画质/音效/UP主/弹幕氛围/更新频率/官方运营） |
+| entities | JSON | 实体数组 [{name,type}]（UP主/视频/番剧/品牌/虚拟主播） |
 | summary | VARCHAR(200) | 一句话摘要 |
 | need_review | TINYINT(1) | 低置信度人工复核标记 |
 | model | VARCHAR(100) | 使用的模型名 |
@@ -86,4 +87,4 @@ mysql -u root -p < backend/sql/init.sql
 
 ## 变更记录
 
-- 2026-11-30：初版建表（5 张表）与测试数据。
+- 2026-12-02：全站重写，测试数据切换为哔哩哔哩场景（5 张表结构与字段不变）。

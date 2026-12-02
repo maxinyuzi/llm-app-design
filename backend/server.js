@@ -1,4 +1,5 @@
 // backend/server.js —— 服务入口：Express 中间层，托管前端页面并挂载 /api 路由
+// 业务场景：哔哩哔哩（B站）知识库问答（RAG）+ B站评论情感分析（Harness Engineering）
 require('dotenv').config();
 const path = require('path');
 const express = require('express');
@@ -44,5 +45,13 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 });
 
 app.listen(PORT, () => {
-  console.log(`服务已启动：http://localhost:${PORT}  （导航页 /，RAG 页 /rag.html，情感分析页 /harness.html）`);
+  console.log('==============================================');
+  console.log('  B站知识库问答与评论分析系统（LLM应用设计实验）');
+  console.log(`  服务已启动：http://localhost:${PORT}`);
+  console.log(`  导航页      http://localhost:${PORT}/`);
+  console.log(`  RAG 知识库  http://localhost:${PORT}/rag.html`);
+  console.log(`  评论分析    http://localhost:${PORT}/harness.html`);
+  console.log(`  对话模型    ${process.env.LLM_MODEL || 'deepseek-ai/DeepSeek-V4-Flash'}`);
+  console.log(`  向量模型    ${process.env.LLM_EMBED_MODEL || 'BAAI/bge-m3'}`);
+  console.log('==============================================');
 });

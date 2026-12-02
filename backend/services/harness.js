@@ -1,4 +1,4 @@
-// backend/services/harness.js —— Harness Engineering：商业评论情感分类的结构化输出
+// backend/services/harness.js —— Harness Engineering：B站视频评论的结构化输出
 // 流程：设计好的 JSON 结构约束 → system prompt + 少样本示例 → 模型输出 → JSON 解析与
 // 字段/类型校验 → 失败自动重试 → 重试耗尽走兜底结果（need_review = true）
 

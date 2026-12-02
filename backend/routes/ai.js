@@ -3,7 +3,7 @@
 const express = require('express');
 const { ok, fail } = require('../utils/response');
 const llm = require('../services/llm');
-const { query } = require('../db');
+const { query, checkAvailable } = require('../db');
 
 const router = express.Router();
 
@@ -23,26 +23,29 @@ router.post('/chat', async (req, res) => {
   try {
     const { content, usage } = await llm.chat(messages);
     // 会话持久化（数据库不可用时不影响对话主流程）
-    try {
-      let sid = sessionId;
-      if (!sid) {
-        const [r] = await query(
-          'INSERT INTO chat_sessions(title, created_at) VALUES(?, NOW())',
-          [(messages[messages.length - 1].content || '新会话').slice(0, 50)]
-        );
-        sid = r.insertId;
+    if (await checkAvailable()) {
+      try {
+        let sid = sessionId;
+        if (!sid) {
+          const [r] = await query(
+            'INSERT INTO chat_sessions(title, created_at) VALUES(?, NOW())',
+            [(messages[messages.length - 1].content || '新会话').slice(0, 50)]
+          );
+          sid = r.insertId;
+        }
+        for (const m of messages.filter((x) => x.role !== 'system')) {
+          await query(
+            'INSERT INTO chat_messages(session_id, role, content, created_at) VALUES(?, ?, ?, NOW())',
+            [sid, m.role, m.content]
+          );
+        }
+        return ok(res, { reply: content, sessionId: sid, usage }, 'ok');
+      } catch (dbErr) {
+        console.error('[DB] 会话持久化失败（不影响回复）：', dbErr.message);
+        return ok(res, { reply: content, usage }, 'ok（消息未持久化）');
       }
-      for (const m of messages.filter((x) => x.role !== 'system')) {
-        await query(
-          'INSERT INTO chat_messages(session_id, role, content, created_at) VALUES(?, ?, ?, NOW())',
-          [sid, m.role, m.content]
-        );
-      }
-      return ok(res, { reply: content, sessionId: sid, usage }, 'ok');
-    } catch (dbErr) {
-      console.error('[DB] 会话持久化失败（不影响回复）：', dbErr.message);
-      return ok(res, { reply: content, usage }, 'ok（数据库未连接，消息未持久化）');
     }
+    return ok(res, { reply: content, usage }, 'ok（数据库未连接，消息未持久化）');
   } catch (e) {
     console.error('[LLM] 调用失败：', e.message);
     return fail(res, e.code || 5001, '大模型调用失败：' + e.message);

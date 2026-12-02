@@ -7,69 +7,87 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="container">
+
+  <header class="page-header">
+    <h1>🏷️ B站评论情感分析</h1>
+    <div class="sub">Harness Engineering：B站视频评论/弹幕 → 结构化 JSON（情感分类 + 实体抽取），绝不直接信任模型输出</div>
+    <div class="header-tags">
+      <span>情感：positive / neutral / negative</span>
+      <span>维度：内容质量 / 剪辑 / 画质 / 音效 / UP主 / 弹幕氛围</span>
+      <span>实体：UP主 / 视频 / 番剧 / 虚拟主播</span>
+      <span>校验失败自动重试 ≤ 2 次</span>
+    </div>
+  </header>
+
+  <main class="container">
     <div class="topbar">
-      <h1>🏷️ B站评论情感分析</h1>
+      <h1>🔎 评论分析</h1>
       <a class="back-link" href="index.html">← 返回导航</a>
     </div>
 
     <div class="analyze-layout">
-      <!-- 左侧：输入与分析结果 -->
-      <section class="card">
-        <h2>评论分析</h2>
-        <textarea id="commentInput" rows="5" placeholder="粘贴一条B站视频评论或弹幕，例如：UP主剪辑太强了，节奏紧凑不拖沓，就是更新太慢。"></textarea>
-        <div class="chips" id="demoChips">
-          <span class="chip" data-c="UP主剪辑太强了，节奏紧凑不拖沓，就是更新太慢，一周一更等得好辛苦。">😊 好评示例</span>
-          <span class="chip" data-c="标题党，视频内容和封面完全不符，画质还糊得像马赛克，取关了。">😠 差评示例</span>
-          <span class="chip" data-c="这期视频中规中矩，没什么惊喜也没什么槽点。">😐 中评示例</span>
-          <span class="chip" data-c="感觉还行吧，说不清楚好坏。">🤔 模糊语义（触发人工复核）</span>
+      <!-- 左：输入与结果 -->
+      <section>
+        <div class="card">
+          <h2>输入B站评论</h2>
+          <textarea id="commentInput" rows="5" placeholder="粘贴一条B站视频评论或弹幕，例如：UP主剪辑太强了，节奏紧凑不拖沓，就是更新太慢。"></textarea>
+          <div class="chips" id="demoChips">
+            <span class="chip" data-c="UP主剪辑太强了，节奏紧凑不拖沓，就是更新太慢，一周一更等得好辛苦。">😊 好评示例</span>
+            <span class="chip" data-c="标题党，视频内容和封面完全不符，画质还糊得像马赛克，取关了。">😠 差评示例</span>
+            <span class="chip" data-c="这期视频干货满满，弹幕氛围也好，三连了！">🎉 干货好评</span>
+            <span class="chip" data-c="感觉还行吧，说不清楚好坏。">🤔 模糊语义（触发人工复核）</span>
+          </div>
+          <div style="margin-top:14px">
+            <button class="btn" id="analyzeBtn">🚀 开始分析</button>
+            <button class="btn btn-ghost" id="fillDemoBtn">填充示例</button>
+          </div>
+          <div class="error-tip" id="analyzeError"></div>
         </div>
-        <div style="margin-top:14px; display:flex; gap:10px;">
-          <button class="btn" id="analyzeBtn">开始分析</button>
-        </div>
-        <p class="hint">模型输出结构化 JSON：<b>sentiment</b> 情感极性（三选一）、<b>confidence</b> 置信度（0~1）、<b>aspects</b> 评论维度（内容质量/剪辑/画质/音效/UP主/弹幕氛围等）、<b>entities</b> 实体（UP主/视频/番剧/品牌/虚拟主播）、<b>summary</b> 一句话摘要、<b>need_review</b> 人工复核标记（置信度 &lt; 0.6 自动置为 true）。解析失败自动把校验错误反馈给模型重试，最多 2 次，重试耗尽返回兜底结果。</p>
-        <p class="error-tip" id="errorTip"></p>
 
-        <div id="resultArea" style="display:none; margin-top:18px;">
-          <h2>分析结果</h2>
+        <div class="card" id="resultCard" style="display:none">
+          <h2>结构化分析结果</h2>
           <div class="result-grid">
             <div class="result-item">
               <div class="label">情感极性 sentiment</div>
-              <div class="value" id="rSentiment"></div>
+              <div class="value" id="rSentiment">-</div>
             </div>
             <div class="result-item">
               <div class="label">置信度 confidence</div>
-              <div class="value" id="rConfidence"></div>
-              <div class="conf-bar"><i id="rConfBar" style="width:0%"></i></div>
+              <div class="value" id="rConfidence">-</div>
+              <div class="conf-bar"><i id="confBar" style="width:0%"></i></div>
             </div>
             <div class="result-item full">
               <div class="label">评论维度 aspects</div>
-              <div class="value" id="rAspects"></div>
+              <div class="value" id="rAspects" style="font-size:14px">-</div>
             </div>
             <div class="result-item full">
               <div class="label">实体 entities</div>
-              <div class="value" id="rEntities"></div>
+              <div class="value" id="rEntities" style="font-size:14px">-</div>
             </div>
             <div class="result-item full">
-              <div class="label">一句话摘要 summary</div>
-              <div class="value" id="rSummary"></div>
+              <div class="label">摘要 summary</div>
+              <div class="value" id="rSummary" style="font-size:14px">-</div>
             </div>
           </div>
-          <p class="hint" id="rMeta"></p>
-          <h2 style="margin-top:18px">模型原始 JSON 输出</h2>
-          <div class="json-view" id="rJson"></div>
+          <div style="margin-top:14px">
+            <div class="hint" style="margin-bottom:6px">模型原始输出（JSON）与解析重试次数：</div>
+            <div class="json-view" id="jsonView">-</div>
+          </div>
+          <p class="hint">输出结构：sentiment 情感极性（三选一）、confidence 置信度（0~1）、aspects 评论维度、entities 实体（UP主/视频/番剧/品牌/虚拟主播）、summary 一句话摘要、need_review 人工复核标记（置信度 &lt; 0.6 自动置为 true）。解析失败自动把校验错误反馈给模型重试，最多 2 次，重试耗尽返回兜底结果。</p>
         </div>
       </section>
 
-      <!-- 右侧：历史记录 -->
-      <section class="card">
-        <h2>历史分析记录</h2>
-        <p class="hint">所有分析结果写入 analyze_records 表，低置信度记录自动标记“需人工复核”。</p>
-        <div id="recordList"><p class="hint">暂无记录</p></div>
-      </section>
+      <!-- 右：历史记录 -->
+      <aside class="card">
+        <h2>历史分析记录 <span style="font-size:12px;color:var(--muted);font-weight:normal">（来自数据库）</span></h2>
+        <div id="recordList"><div class="hint">暂无记录（需数据库连接）。</div></div>
+        <p class="hint">每次分析都会写入 analyze_records 表；模糊语义评论 confidence &lt; 0.6 自动标记人工复核。</p>
+      </aside>
     </div>
-  </div>
+  </main>
+
   <footer class="page-footer">《高级网页设计I》LLM应用设计实验 · 哔哩哔哩评论 Harness Engineering 结构化输出 · 发送给大模型的提示词与返回内容见后端终端日志与浏览器控制台</footer>
+
   <script src="js/common.js"></script>
   <script src="js/harness.js"></script>
 </body>

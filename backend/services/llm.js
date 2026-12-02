@@ -17,7 +17,7 @@ function mapErrorCode(status) {
 
 // 对话补全：messages = [{ role: 'system'|'user'|'assistant', content: '...' }]
 async function chat(messages, { temperature = 0.7, jsonMode = false } = {}) {
-  if (!LLM_API_KEY) {
+  if (!LLM_API_KEY || LLM_API_KEY.startsWith('sk-xxxx')) {
     const err = new Error('LLM_API_KEY 未配置，请先在 backend/.env 中填入硅基流动的 API Key');
     err.code = 5005;
     throw err;
@@ -64,7 +64,7 @@ async function chat(messages, { temperature = 0.7, jsonMode = false } = {}) {
 
 // 向量化：输入字符串数组，返回向量数组（RAG 入库与检索共用）
 async function embed(texts) {
-  if (!LLM_API_KEY) {
+  if (!LLM_API_KEY || LLM_API_KEY.startsWith('sk-xxxx')) {
     const err = new Error('LLM_API_KEY 未配置');
     err.code = 5005;
     throw err;

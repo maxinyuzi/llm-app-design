@@ -2,6 +2,7 @@
 
 所有接口以 `/api/` 为前缀，响应统一格式：`{ "code": 0, "msg": "提示信息", "data": { } }`，code=0 成功，非 0 失败。
 服务地址：`http://localhost:8325`（端口为学号后三位，可在 .env 修改）。
+业务场景：哔哩哔哩（B站）知识库问答 + B站评论情感分析。
 
 ## 1. 基础对话
 
@@ -33,13 +34,13 @@
 
 ### GET /api/ai/sessions
 
-会话列表（最近 50 条）。响应 `data`: `[{ "id": 1, "title": "...", "created_at": "..." }]`
+会话列表（最近 50 条）。响应 `data`: `[{ "id": 1, "title": "B站投稿规范咨询", "created_at": "..." }]`
 
 ### GET /api/ai/sessions/:id/messages
 
 历史消息回放。响应 `data`: `[{ "role": "user", "content": "...", "created_at": "..." }]`
 
-## 2. RAG 知识库
+## 2. RAG 知识库（B站文档）
 
 ### POST /api/rag/upload
 
@@ -48,14 +49,14 @@
 响应示例：
 
 ```json
-{ "code": 0, "msg": "上传成功，已切分为 12 个片段并完成向量化", "data": { "id": 3, "name": "售后政策.txt", "chunkCount": 12 } }
+{ "code": 0, "msg": "上传成功，已切分为 12 个片段并完成向量化", "data": { "id": 3, "name": "B站社区规则.txt", "chunkCount": 12 } }
 ```
 
 错误码：4001 未收到文件；4002 格式不支持；5001 入库失败（含向量化失败）。
 
 ### GET /api/rag/documents
 
-文件列表。响应 `data`: `[{ "id": 1, "name": "售后政策.txt", "size": 512, "ext": ".txt", "status": "ready", "chunk_count": 3, "created_at": "..." }]`
+文件列表。响应 `data`: `[{ "id": 1, "name": "B站社区规则.txt", "size": 512, "ext": ".txt", "status": "ready", "chunk_count": 3, "created_at": "..." }]`
 
 ### DELETE /api/rag/documents/:id
 
@@ -88,11 +89,11 @@
 
 错误码：4004 question 为空；5001 检索/生成失败。
 
-## 3. Harness Engineering（结构化输出）
+## 3. Harness Engineering（B站评论结构化输出）
 
 ### POST /api/harness/analyze
 
-哔哩哔哩视频评论情感分类：自然语言评论/弹幕 → 结构化 JSON。含解析校验、最多 2 次自动重试、兜底结果。
+B站视频评论情感分类：自然语言评论/弹幕 → 结构化 JSON。含解析校验、最多 2 次自动重试、兜底结果。
 
 请求体：
 
@@ -123,7 +124,7 @@
 
 ### GET /api/harness/schema
 
-返回约定的 JSON 结构与 system prompt（供前端展示）。
+返回约定的 JSON 结构与 system prompt（供前端展示与联调）。
 
 ### GET /api/harness/records
 
@@ -131,4 +132,4 @@
 
 ## 变更记录
 
-- 2026-11-30：初版接口清单（基础对话 3 个、RAG 4 个、Harness 3 个，共 10 个接口）。
+- 2026-12-02：全站重写，业务场景切换为哔哩哔哩（B站）：接口路径与响应格式不变，示例与测试数据全部 B站化。

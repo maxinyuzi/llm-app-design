@@ -1,4 +1,4 @@
--- backend/sql/init.sql —— 数据库建表脚本与测试数据
+-- backend/sql/init.sql —— 数据库建表脚本与测试数据（B站场景）
 -- 数据库：MySQL 8.0，库名 llm_app（与 .env 中 DB_NAME 一致）
 -- 使用方法：mysql -u root -p < backend/sql/init.sql  （或在 phpMyAdmin / Workbench 中执行）
 
@@ -51,15 +51,15 @@ CREATE TABLE kb_chunks (
   CONSTRAINT fk_chunk_doc FOREIGN KEY (doc_id) REFERENCES kb_documents(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 5. Harness：评论分析记录表
+-- 5. Harness：B站评论分析记录表
 DROP TABLE IF EXISTS analyze_records;
 CREATE TABLE analyze_records (
   id          INT AUTO_INCREMENT PRIMARY KEY,
-  comment     TEXT NOT NULL COMMENT '原始评论',
+  comment     TEXT NOT NULL COMMENT '原始评论/弹幕',
   sentiment   VARCHAR(10)  NOT NULL COMMENT 'positive/neutral/negative',
   confidence  DOUBLE NOT NULL DEFAULT 0,
-  aspects     JSON NOT NULL COMMENT '评论维度数组',
-  entities    JSON NOT NULL COMMENT '实体数组 [{name,type}]',
+  aspects     JSON NOT NULL COMMENT '评论维度数组（内容质量/剪辑/画质/音效/UP主/弹幕氛围等）',
+  entities    JSON NOT NULL COMMENT '实体数组 [{name,type}]（UP主/视频/番剧/品牌/虚拟主播）',
   summary     VARCHAR(200) NOT NULL,
   need_review TINYINT(1) NOT NULL DEFAULT 0 COMMENT '低置信度人工复核标记',
   model       VARCHAR(100) NOT NULL COMMENT '使用的模型名',
@@ -67,7 +67,7 @@ CREATE TABLE analyze_records (
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ============ 测试数据（不少于 8 条，B站场景）============
+-- ============ 测试数据（不少于 8 条，哔哩哔哩场景）============
 
 -- 会话测试数据（2 条会话）
 INSERT INTO chat_sessions (id, title, created_at) VALUES
@@ -88,7 +88,7 @@ INSERT INTO kb_documents (id, filename, original_name, size, ext, status, chunk_
 (1, 'demo-1.txt', 'B站社区规则.txt', 512,  '.txt', 'ready', 3, NOW()),
 (2, 'demo-2.txt', '创作规范与投稿须知.txt', 1024, '.txt', 'ready', 5, NOW());
 
--- 评论分析记录测试数据（6 条，B站视频评论）
+-- B站评论分析记录测试数据（6 条）
 INSERT INTO analyze_records (comment, sentiment, confidence, aspects, entities, summary, need_review, model, attempts, created_at) VALUES
 ('UP主剪辑太强了，节奏紧凑不拖沓，就是更新太慢，一周一更等得好辛苦。', 'positive', 0.88, '["内容质量","剪辑","更新频率"]', '[{"name":"UP主","type":"up"}]', '剪辑出色，更新偏慢。', 0, 'deepseek-ai/DeepSeek-V4-Flash', 1, NOW()),
 ('标题党，视频内容和封面完全不符，画质还糊得像马赛克，取关了。', 'negative', 0.95, '["内容质量","画质"]', '[]', '标题党，画质差，已取关。', 0, 'deepseek-ai/DeepSeek-V4-Flash', 1, NOW()),

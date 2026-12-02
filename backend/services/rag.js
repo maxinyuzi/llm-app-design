@@ -1,6 +1,6 @@
 // backend/services/rag.js —— RAG 知识库：文件解析 → 切分 → 向量化入库 → Top-K 检索
+// 业务场景：B站社区规则、创作规范、投稿须知等私有文档的问答
 const fs = require('fs');
-const path = require('path');
 const llm = require('./llm');
 const { query } = require('../db');
 
@@ -96,7 +96,7 @@ async function retrieve(question, topK = TOP_K) {
 async function answerQuestion(question) {
   const hits = await retrieve(question);
   if (hits.length === 0) {
-    return { answer: '知识库为空或未检索到相关内容，请先上传知识库文件。', sources: [], hits: [] };
+    return { answer: '知识库为空或未检索到相关内容，请先上传 B站社区规则、创作规范等知识库文件。', sources: [], hits: [] };
   }
   const context = hits
     .map((h, i) => `[片段${i + 1}]（来源：${h.docName} 第${h.seq + 1}段，相似度 ${h.score.toFixed(3)}）\n${h.content}`)
@@ -105,7 +105,8 @@ async function answerQuestion(question) {
     {
       role: 'system',
       content:
-        '你是企业专属知识库问答助手。请仅依据下面提供的知识库片段回答用户问题；' +
+        '你是 B站创作者助手，负责解答与哔哩哔哩社区规则、创作规范、投稿流程相关的问题。' +
+        '请仅依据下面提供的知识库片段回答用户问题；' +
         '若片段不足以回答，请明确说明“知识库中没有相关内容”。' +
         '回答末尾用一行“引用来源：片段X、片段Y”标注使用的片段编号。\n\n' +
         '知识库片段：\n' + context

@@ -19,3 +19,11 @@
 2026-11-30 10:35 | 实现前端（原生 HTML/CSS/JS，禁止框架与 CDN）：index.html 导航页两张卡片分别链接 rag.html 与 harness.html（任意页面跳转不超过两次点击）；css/style.css 统一主题（消息气泡、卡片、徽章、响应式 860px 断点）；js/common.js 封装 api() 统一 fetch，所有请求与响应 console.log 留证，renderInline 渲染加粗与行内代码；rag.html/js/rag.js 左侧文件上传列表（上传进度提示、状态徽章、删除确认）+ 右侧问答区（Enter 发送 Shift+Enter 换行、加载提示、引用来源列表）；harness.html/js/harness.js 评论输入、示例填充、结果卡片（情感/置信度/维度/实体/摘要/人工复核标记）、模型原始 JSON 展示、历史记录列表。 | GLM-5.3-Flash（Trae）
 
 2026-11-30 10:40 | 编写 README.md（环境要求、启动步骤、配置项、功能清单）与 yuanlei_prompt.md；安装依赖 npm install；执行 git init、首次提交；启动服务验证三个页面可访问、接口返回统一格式。 | GLM-5.3-Flash（Trae）
+
+2026-11-30 10:45 | 配置 backend/.env（LLM_API_KEY、DB_PASSWORD 只写入 .env，不进代码与文档）；执行 init.sql 建库建表；npm start 启动服务，逐页功能自测并截屏留证。 | GLM-5.3-Flash（Trae）
+
+2026-12-02 11:30 | 前端视觉升级：渐变头部、功能亮点卡片、纯 CSS 架构流程图、示例 chips、置信度进度条、入场动画；内容补齐统计栏与工作原理说明。保持零框架零 CDN。 | GLM-5.3-Flash（Trae）
+
+2026-12-02 12:00 | 业务场景全面切换为哔哩哔哩（B站）：Harness system prompt 改为 B站视频评论分析引擎（维度改为内容质量/剪辑/画质/音效/UP主/弹幕氛围/更新频率/官方运营，实体改为 UP主/视频/番剧/品牌/虚拟主播），few-shot 示例与前端示例 chips 换成B站评论，init.sql 测试数据 16 行全部 B站化，同步更新 yuan_interface.md、yuan_database.md、README.md 与项目报告。 | GLM-5.3-Flash（Trae）
+
+2026-12-02 14:50 | 全部推翻重做：按 AGENTS.md 目录规范原地重写整个项目，业务场景从设计之初就围绕哔哩哔哩——后端（server.js 启动横幅、db.js 连接池与降级探测、llm.js chat/embed/cosine 与错误码映射、harness.js B站评论引擎、rag.js B站知识库、routes 三组接口）、前端（B站粉 #fb7299 + 蓝 #23ade5 主题、弹幕风聊天气泡、导航三卡含哔哩哔哩外链、Toast 提示、事件委托删除）、init.sql（B站测试数据）、yuan_interface.md / yuan_database.md / README.md 全量重写。保持统一响应 {code,msg,data}、端口 8325、API Key 仅存 .env、前端零框架零 CDN。 | GLM-5.3-Flash（Trae）

@@ -7,7 +7,7 @@ const { query } = require('../db');
 
 const router = express.Router();
 
-// 商业评论情感分类：自然语言 → 结构化 JSON
+// B站视频评论情感分类：自然语言评论/弹幕 → 结构化 JSON
 router.post('/analyze', async (req, res) => {
   const { comment } = req.body || {};
   if (typeof comment !== 'string' || !comment.trim()) {

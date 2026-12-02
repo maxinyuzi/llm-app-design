@@ -1,33 +1,55 @@
-// frontend/js/common.js —— 全站公共工具：统一请求封装与控制台留证
-// 页面中所有请求与响应的数据均输出到浏览器控制台，便于观察发送给大模型的内容与返回结果
+// frontend/js/common.js —— 公共请求封装：fetch 包装 + 统一响应解包
+const API = '/api';
 
-const API_BASE = ''; // 同源部署，前端页面由 express.static 托管
-
-// 统一请求封装：自动打印请求体与响应体，解析统一响应格式
-async function api(path, { method = 'GET', body = null, formData = null } = {}) {
-  const options = { method, headers: {} };
+// 统一请求：返回 data，失败抛出带提示信息的 Error
+async function api(path, { method = 'GET', body, formData } = {}) {
+  const opts = { method };
   if (formData) {
-    options.body = formData; // 上传文件使用 FormData，不手动设置 Content-Type
-  } else if (body !== null) {
-    options.headers['Content-Type'] = 'application/json';
-    options.body = JSON.stringify(body);
+    opts.body = formData; // 上传文件：浏览器自动设置 multipart 边界
+  } else if (body !== undefined) {
+    opts.headers = { 'Content-Type': 'application/json' };
+    opts.body = JSON.stringify(body);
   }
-  console.log(`[请求] ${method} ${path}`, body || formData || '');
-  const resp = await fetch(API_BASE + path, options);
-  const json = await resp.json();
-  console.log(`[响应] ${method} ${path}`, json);
-  return json;
+  const resp = await fetch(API + path, opts);
+  const json = await resp.json().catch(() => ({ code: -1, msg: '响应不是合法 JSON' }));
+  if (json.code !== 0) {
+    const err = new Error(json.msg || ('HTTP ' + resp.status));
+    err.code = json.code;
+    throw err;
+  }
+  return json.data;
 }
 
-// 渲染简易 Markdown（加粗、行内代码），避免引入第三方库
-function renderInline(text) {
-  return text
+// 把响应中 JSON 字符串字段安全解析为数组
+function parseJsonField(v, fallback = []) {
+  if (Array.isArray(v)) return v;
+  if (typeof v === 'string') {
+    try { return JSON.parse(v); } catch (e) { return fallback; }
+  }
+  return fallback;
+}
+
+// 极简 Toast 提示
+function toast(msg, isError = false) {
+  let el = document.getElementById('__toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = '__toast';
+    el.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;' +
+      'padding:10px 22px;border-radius:24px;color:#fff;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.2);' +
+      'transition:opacity .3s;opacity:0;pointer-events:none;';
+    document.body.appendChild(el);
+  }
+  el.style.background = isError ? '#f25d8e' : '#2ac864';
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(el.__timer);
+  el.__timer = setTimeout(() => { el.style.opacity = '0'; }, 2600);
+}
+
+// HTML 转义，防止注入
+function esc(s) {
+  return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>');
-}
-
-// HTML 转义
-function esc(text) {
-  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }

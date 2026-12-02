@@ -3,87 +3,85 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LLM 应用设计 - 导航</title>
+  <title>B站知识库问答与评论分析系统 · 导航</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
   <header class="page-header">
-    <h1>LLM 应用设计实验平台</h1>
-    <p class="sub">知识库管理（RAG） + Harness Engineering（结构化输出） · 前后端分离架构调用大语言模型 API</p>
+    <h1>📺 B站知识库问答与评论分析系统</h1>
+    <div class="sub">《高级网页设计I》LLM应用设计实验 · RAG 知识库管理（第二类）+ Harness Engineering 结构化输出（第三类）</div>
     <div class="header-tags">
-      <span>Node.js + Express 中间层</span>
-      <span>DeepSeek-V4-Flash</span>
-      <span>BAAI/bge-m3 向量化</span>
-      <span>MySQL 8.0</span>
-      <span>端口 8325</span>
+      <span>前端：原生 HTML/CSS/JS</span>
+      <span>后端：Node.js + Express（端口 8325）</span>
+      <span>大模型：DeepSeek-V4-Flash</span>
+      <span>向量化：BAAI/bge-m3</span>
+      <span>业务场景：哔哩哔哩</span>
     </div>
   </header>
 
-  <main>
-    <h2 class="section-title">功能入口</h2>
-    <p class="section-sub">两个实验方向的核心功能页面，任意页面之间跳转不超过两次点击</p>
+  <h2 class="section-title">功能入口</h2>
+  <p class="section-sub">两个核心方向，均围绕哔哩哔哩（B站）业务场景实现</p>
 
-    <section class="nav-grid">
-      <a class="nav-card" href="rag.html">
-        <div class="nav-icon">📚</div>
-        <h2>知识库管理（RAG）</h2>
-        <p>检索增强生成：把 B站社区规则、创作规范等私有文档喂给大模型，回答有据可查、可标注引用来源。</p>
-        <div class="nav-feature">TXT / Markdown / PDF 文件上传与格式校验</div>
-        <div class="nav-feature">自动文本解析、切分（500 字/50 重叠）与向量化入库</div>
-        <div class="nav-feature">Top-3 余弦相似度检索 + 引用来源标注</div>
-        <span class="nav-link">进入 RAG 知识库问答 →</span>
-      </a>
-      <a class="nav-card" href="harness.html">
-        <div class="nav-icon">🏷️</div>
-        <h2>Harness Engineering</h2>
-        <p>结构化输出：把哔哩哔哩视频评论变成机器可读的 JSON 数据，绝不直接信任模型返回的内容。</p>
-        <div class="nav-feature">B站评论情感分类 + 实体抽取（UP主/视频/番剧/虚拟主播）</div>
-        <div class="nav-feature">固化 JSON 结构 + 少样本示例约束输出</div>
-        <div class="nav-feature">字段类型校验、失败自动重试、兜底人工复核</div>
-        <span class="nav-link">进入评论情感分析 →</span>
-      </a>
-      <a class="nav-card" href="https://www.bilibili.com" target="_blank" rel="noopener">
-        <div class="nav-icon">📺</div>
-        <h2>哔哩哔哩</h2>
-        <p>项目演示与学习资源：观看 RAG 检索增强生成与结构化输出相关的视频讲解。</p>
-        <div class="nav-feature">RAG 原理动画讲解</div>
-        <div class="nav-feature">大模型应用开发实战教程</div>
-        <span class="nav-link">前往哔哩哔哩 ↗</span>
-      </a>
-    </section>
+  <div class="nav-grid">
+    <a class="nav-card" href="rag.html">
+      <div class="nav-icon">📚</div>
+      <h2>B站知识库（RAG）</h2>
+      <p>检索增强生成：把 B站社区规则、创作规范等私有文档喂给大模型，回答有据可查、可标注引用来源。</p>
+      <div class="nav-feature">文件上传（TXT / MD / PDF）与向量化入库</div>
+      <div class="nav-feature">Top-3 相似度检索 + 引用来源标注</div>
+      <div class="nav-feature">弹幕风格聊天界面</div>
+      <span class="nav-link">进入知识库问答 →</span>
+    </a>
 
-    <h2 class="section-title">系统架构</h2>
-    <p class="section-sub">API Key 只保存在服务端，前端永远不接触密钥；统一响应 { code, msg, data }</p>
+    <a class="nav-card" href="harness.html">
+      <div class="nav-icon">🏷️</div>
+      <h2>B站评论情感分析</h2>
+      <p>Harness Engineering：把哔哩哔哩视频评论变成机器可读的 JSON 数据，绝不直接信任模型返回的内容。</p>
+      <div class="nav-feature">B站评论情感分类 + 实体抽取（UP主/视频/番剧/虚拟主播）</div>
+      <div class="nav-feature">字段与类型校验，失败自动重试</div>
+      <div class="nav-feature">置信度进度条 + 人工复核标记</div>
+      <span class="nav-link">进入评论分析 →</span>
+    </a>
 
-    <section class="arch">
-      <div class="arch-flow">
-        <div class="arch-node">
-          <div class="t">🖥️ 浏览器前端</div>
-          <div class="d">原生 HTML / CSS / JavaScript<br>fetch 调用 /api/ 接口<br>渲染回答、引用来源与结构化结果</div>
-        </div>
-        <div class="arch-arrow">→</div>
-        <div class="arch-node hl">
-          <div class="t">⚙️ Express 中间层</div>
-          <div class="d">输入校验 · 拼装提示词 · Key 保管<br>RAG 检索与重试兜底<br>请求/响应全量日志留证</div>
-        </div>
-        <div class="arch-arrow">→</div>
-        <div class="arch-node">
-          <div class="t">🤖 大模型服务</div>
-          <div class="d">硅基流动 SiliconFlow<br>DeepSeek-V4-Flash（对话/分类）<br>BAAI/bge-m3（文本向量化）</div>
-        </div>
+    <a class="nav-card" href="https://www.bilibili.com" target="_blank" rel="noopener">
+      <div class="nav-icon">🎬</div>
+      <h2>哔哩哔哩</h2>
+      <p>业务场景来源：本项目围绕B站评论区与创作者规范展开，评论分析与知识问答均以B站内容为对象。</p>
+      <div class="nav-feature">评论区 / 弹幕情感分析对象</div>
+      <div class="nav-feature">社区规则与创作规范知识来源</div>
+      <span class="nav-link">前往哔哩哔哩 ↗</span>
+    </a>
+  </div>
+
+  <h2 class="section-title">系统架构</h2>
+  <p class="section-sub">前后端分离：API Key 仅存服务端，前端经 Express 中间层访问大模型</p>
+
+  <div class="arch">
+    <div class="arch-flow">
+      <div class="arch-node hl">
+        <div class="t">🖥️ 前端（原生三件套）</div>
+        <div class="d">index / rag / harness 三个页面<br>fetch 调用 /api/ 接口，零框架零 CDN</div>
       </div>
-      <div class="arch-flow" style="margin-top:14px">
-        <div class="arch-node" style="max-width:520px">
-          <div class="t">🗄️ MySQL 8.0 持久化</div>
-          <div class="d">chat_sessions / chat_messages（会话与消息）<br>kb_documents / kb_chunks（知识库与向量）<br>analyze_records（评论分析记录）</div>
-        </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="t">🚂 Express 中间层</div>
+        <div class="d">统一响应 {code,msg,data}<br>跨域放行 · 请求日志留证 · Key 保管</div>
       </div>
-    </section>
-  </main>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="t">🧠 大模型服务</div>
+        <div class="d">对话：DeepSeek-V4-Flash<br>向量：BAAI/bge-m3（硅基流动）</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">
+        <div class="t">🗄️ MySQL 8.0</div>
+        <div class="d">会话消息 · 知识库片段与向量<br>评论分析记录持久化</div>
+      </div>
+    </div>
+  </div>
 
-  <footer class="page-footer">
-    <p>《高级网页设计I》LLM应用设计实验 · 前端：原生 HTML/CSS/JavaScript（无框架无 CDN） · 后端：Node.js + Express 中间层</p>
-  </footer>
-  <script src="js/common.js"></script>
+  <footer class="page-footer">《高级网页设计I》LLM应用设计实验 · 哔哩哔哩主题 · 前端请求与模型回复可在后端终端日志中查看取证</footer>
+
 </body>
 </html>
