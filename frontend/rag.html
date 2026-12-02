@@ -20,24 +20,35 @@
         <input type="file" id="fileInput" accept=".txt,.md,.pdf" style="display:none">
         <button class="btn" id="uploadBtn" style="width:100%">+ 上传文件（TXT / MD / PDF，≤5MB）</button>
         <p class="hint" id="uploadHint"></p>
-        <div id="docList" style="margin-top:12px"></div>
+        <div class="stat-row">
+          <div class="stat"><div class="num" id="statDocs">0</div><div class="lbl">文档数</div></div>
+          <div class="stat"><div class="num" id="statChunks">0</div><div class="lbl">向量片段</div></div>
+        </div>
+        <div id="docList" style="margin-top:14px"></div>
+        <p class="hint">上传后系统自动完成：文本解析 → 切分（500 字符/50 重叠）→ bge-m3 向量化入库。检索时返回 Top-3 最相关片段。</p>
       </section>
 
       <!-- 右侧：问答区 -->
       <section class="card">
         <h2>知识库问答</h2>
         <div class="chat-box" id="chatBox">
-          <div class="msg ai"><div class="bubble">你好！请先上传知识库文件，然后向我提问。回答将基于你上传的私有知识，并标注引用来源。</div></div>
+          <div class="msg ai"><div class="bubble">你好！请先上传知识库文件，然后向我提问。回答将基于你上传的私有知识生成，并标注引用来源（文档名、片段序号、相似度）。</div></div>
+        </div>
+        <div class="chips" id="sampleChips">
+          <span class="chip" data-q="知识库里主要讲了什么内容？">📖 知识库主要讲了什么？</span>
+          <span class="chip" data-q="请用三点总结知识库的核心内容">✂️ 三点总结核心内容</span>
+          <span class="chip" data-q="知识库里提到了哪些注意事项或限制条件？">⚠️ 有哪些注意事项？</span>
         </div>
         <div class="ask-row">
           <textarea id="questionInput" placeholder="输入问题，Enter 发送（Shift+Enter 换行）"></textarea>
           <button class="btn" id="askBtn">发送</button>
         </div>
         <p class="error-tip" id="errorTip"></p>
+        <p class="hint">工作原理：问题向量化 → 与知识库片段计算余弦相似度 → Top-3 片段拼入提示词 → 模型仅依据片段作答。发送给大模型的提示词与返回内容见后端终端日志与浏览器控制台。</p>
       </section>
     </div>
   </div>
-  <footer class="page-footer">发送给大模型的提示词与返回内容见后端终端日志与浏览器控制台</footer>
+  <footer class="page-footer">《高级网页设计I》LLM应用设计实验 · RAG 知识库问答</footer>
   <script src="js/common.js"></script>
   <script src="js/rag.js"></script>
 </body>

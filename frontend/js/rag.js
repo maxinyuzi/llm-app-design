@@ -9,12 +9,18 @@ const docList = document.getElementById('docList');
 const errorTip = document.getElementById('errorTip');
 
 // ---------- 知识库文件管理 ----------
+function renderStats(docs) {
+  document.getElementById('statDocs').textContent = docs.length;
+  document.getElementById('statChunks').textContent = docs.reduce((s, d) => s + (d.chunk_count || 0), 0);
+}
+
 async function loadDocs() {
   const res = await api('/api/rag/documents');
   if (res.code !== 0) {
     docList.innerHTML = '<p class="hint">' + esc(res.msg) + '</p>';
     return;
   }
+  renderStats(res.data);
   if (res.data.length === 0) {
     docList.innerHTML = '<p class="hint">暂无文件，请上传 TXT / MD / PDF 文件。</p>';
     return;
@@ -105,6 +111,16 @@ async function ask() {
 }
 
 askBtn.addEventListener('click', ask);
+
+// 示例问题：点击填入输入框
+document.getElementById('sampleChips').addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (chip) {
+    questionInput.value = chip.dataset.q;
+    questionInput.focus();
+  }
+});
+
 questionInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();

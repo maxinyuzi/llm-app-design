@@ -18,14 +18,19 @@
       <section class="card">
         <h2>评论分析</h2>
         <textarea id="commentInput" rows="5" placeholder="粘贴一条中文购物评论，例如：这个品牌的酸奶味道很浓，包装也严实，就是物流慢了两天。"></textarea>
-        <div style="margin-top:12px; display:flex; gap:10px;">
-          <button class="btn" id="analyzeBtn">开始分析</button>
-          <button class="btn btn-ghost" id="fillDemo">填入示例</button>
+        <div class="chips" id="demoChips">
+          <span class="chip" data-c="这个品牌的酸奶味道很浓，包装也严实，就是物流慢了两天。">😊 好评示例</span>
+          <span class="chip" data-c="客服态度差，问了三遍才回复，商品描述和实物不符，再也不买了。">😠 差评示例</span>
+          <span class="chip" data-c="东西一般般，能用但是没什么惊喜。">😐 中评示例</span>
+          <span class="chip" data-c="感觉还行吧，说不清楚好坏。">🤔 模糊语义（触发人工复核）</span>
         </div>
-        <p class="hint">模型将输出结构化 JSON：情感极性、置信度、评论维度、实体、摘要、人工复核标记（置信度 &lt; 0.6 自动标记）。</p>
+        <div style="margin-top:14px; display:flex; gap:10px;">
+          <button class="btn" id="analyzeBtn">开始分析</button>
+        </div>
+        <p class="hint">模型输出结构化 JSON：<b>sentiment</b> 情感极性（三选一）、<b>confidence</b> 置信度（0~1）、<b>aspects</b> 评论维度、<b>entities</b> 实体、<b>summary</b> 一句话摘要、<b>need_review</b> 人工复核标记（置信度 &lt; 0.6 自动置为 true）。解析失败自动把校验错误反馈给模型重试，最多 2 次，重试耗尽返回兜底结果。</p>
         <p class="error-tip" id="errorTip"></p>
 
-        <div id="resultArea" style="display:none; margin-top:16px;">
+        <div id="resultArea" style="display:none; margin-top:18px;">
           <h2>分析结果</h2>
           <div class="result-grid">
             <div class="result-item">
@@ -35,6 +40,7 @@
             <div class="result-item">
               <div class="label">置信度 confidence</div>
               <div class="value" id="rConfidence"></div>
+              <div class="conf-bar"><i id="rConfBar" style="width:0%"></i></div>
             </div>
             <div class="result-item full">
               <div class="label">评论维度 aspects</div>
@@ -50,7 +56,7 @@
             </div>
           </div>
           <p class="hint" id="rMeta"></p>
-          <h2 style="margin-top:16px">模型原始 JSON 输出</h2>
+          <h2 style="margin-top:18px">模型原始 JSON 输出</h2>
           <div class="json-view" id="rJson"></div>
         </div>
       </section>
@@ -58,11 +64,12 @@
       <!-- 右侧：历史记录 -->
       <section class="card">
         <h2>历史分析记录</h2>
+        <p class="hint">所有分析结果写入 analyze_records 表，低置信度记录自动标记“需人工复核”。</p>
         <div id="recordList"><p class="hint">暂无记录</p></div>
       </section>
     </div>
   </div>
-  <footer class="page-footer">发送给大模型的提示词与返回内容见后端终端日志与浏览器控制台</footer>
+  <footer class="page-footer">《高级网页设计I》LLM应用设计实验 · Harness Engineering 结构化输出 · 发送给大模型的提示词与返回内容见后端终端日志与浏览器控制台</footer>
   <script src="js/common.js"></script>
   <script src="js/harness.js"></script>
 </body>

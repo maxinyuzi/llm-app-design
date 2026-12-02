@@ -1,14 +1,20 @@
 // frontend/js/harness.js —— 商业评论情感分析页逻辑：调用结构化输出接口并渲染结果
 const commentInput = document.getElementById('commentInput');
 const analyzeBtn = document.getElementById('analyzeBtn');
-const fillDemo = document.getElementById('fillDemo');
 const errorTip = document.getElementById('errorTip');
 const resultArea = document.getElementById('resultArea');
 const recordList = document.getElementById('recordList');
 
 const DEMO_COMMENT = '这个品牌的酸奶味道很浓，包装也严实，就是物流慢了两天。';
 
-fillDemo.addEventListener('click', () => { commentInput.value = DEMO_COMMENT; });
+// 示例评论：点击填入输入框
+document.getElementById('demoChips').addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (chip) {
+    commentInput.value = chip.dataset.c;
+    commentInput.focus();
+  }
+});
 
 const SENTIMENT_TEXT = { positive: '好评 positive', neutral: '中评 neutral', negative: '差评 negative' };
 
@@ -16,6 +22,7 @@ function renderResult(data) {
   document.getElementById('rSentiment').textContent = SENTIMENT_TEXT[data.sentiment] || data.sentiment;
   document.getElementById('rSentiment').className = 'value sentiment-' + data.sentiment;
   document.getElementById('rConfidence').textContent = (data.confidence * 100).toFixed(1) + '%';
+  document.getElementById('rConfBar').style.width = Math.round(data.confidence * 100) + '%';
   document.getElementById('rAspects').textContent = data.aspects.length ? data.aspects.join('、') : '（无）';
   document.getElementById('rEntities').textContent = data.entities.length
     ? data.entities.map((e) => `${e.name}（${e.type}）`).join('、')

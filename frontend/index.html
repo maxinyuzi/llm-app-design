@@ -8,27 +8,73 @@
 </head>
 <body>
   <header class="page-header">
-    <h1>LLM 应用设计</h1>
-    <p class="sub">RAG 知识库问答 + Harness Engineering 结构化输出 · Node.js + Express 中间层 · 端口 8325</p>
+    <h1>LLM 应用设计实验平台</h1>
+    <p class="sub">知识库管理（RAG） + Harness Engineering（结构化输出） · 前后端分离架构调用大语言模型 API</p>
+    <div class="header-tags">
+      <span>Node.js + Express 中间层</span>
+      <span>DeepSeek-V4-Flash</span>
+      <span>BAAI/bge-m3 向量化</span>
+      <span>MySQL 8.0</span>
+      <span>端口 8325</span>
+    </div>
   </header>
 
-  <main class="nav-grid">
-    <a class="nav-card" href="rag.html">
-      <div class="nav-icon">📚</div>
-      <h2>知识库管理（RAG）</h2>
-      <p>上传 TXT / Markdown / PDF 文件，自动解析、切分、向量化入库；提问时检索最相关片段并基于私有知识回答，标注引用来源。</p>
-      <span class="nav-link">进入 RAG 知识库问答 →</span>
-    </a>
-    <a class="nav-card" href="harness.html">
-      <div class="nav-icon">🏷️</div>
-      <h2>Harness Engineering</h2>
-      <p>商业评论情感分类与实体抽取：将自然语言评论转化为结构化 JSON 数据，包含情感极性、置信度、评论维度、实体与摘要。</p>
-      <span class="nav-link">进入评论情感分析 →</span>
-    </a>
+  <main>
+    <h2 class="section-title">功能入口</h2>
+    <p class="section-sub">两个实验方向的核心功能页面，任意页面之间跳转不超过两次点击</p>
+
+    <section class="nav-grid">
+      <a class="nav-card" href="rag.html">
+        <div class="nav-icon">📚</div>
+        <h2>知识库管理（RAG）</h2>
+        <p>检索增强生成：把你的私有文档喂给大模型，回答有据可查、可标注引用来源。</p>
+        <div class="nav-feature">TXT / Markdown / PDF 文件上传与格式校验</div>
+        <div class="nav-feature">自动文本解析、切分（500 字/50 重叠）与向量化入库</div>
+        <div class="nav-feature">Top-3 余弦相似度检索 + 引用来源标注</div>
+        <span class="nav-link">进入 RAG 知识库问答 →</span>
+      </a>
+      <a class="nav-card" href="harness.html">
+        <div class="nav-icon">🏷️</div>
+        <h2>Harness Engineering</h2>
+        <p>结构化输出：把自然语言评论变成机器可读的 JSON 数据，绝不直接信任模型返回的内容。</p>
+        <div class="nav-feature">评论情感分类 + 实体抽取（品牌/商品/店铺/人名）</div>
+        <div class="nav-feature">固化 JSON 结构 + 少样本示例约束输出</div>
+        <div class="nav-feature">字段类型校验、失败自动重试、兜底人工复核</div>
+        <span class="nav-link">进入评论情感分析 →</span>
+      </a>
+    </section>
+
+    <h2 class="section-title">系统架构</h2>
+    <p class="section-sub">API Key 只保存在服务端，前端永远不接触密钥；统一响应 { code, msg, data }</p>
+
+    <section class="arch">
+      <div class="arch-flow">
+        <div class="arch-node">
+          <div class="t">🖥️ 浏览器前端</div>
+          <div class="d">原生 HTML / CSS / JavaScript<br>fetch 调用 /api/ 接口<br>渲染回答、引用来源与结构化结果</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node hl">
+          <div class="t">⚙️ Express 中间层</div>
+          <div class="d">输入校验 · 拼装提示词 · Key 保管<br>RAG 检索与重试兜底<br>请求/响应全量日志留证</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <div class="t">🤖 大模型服务</div>
+          <div class="d">硅基流动 SiliconFlow<br>DeepSeek-V4-Flash（对话/分类）<br>BAAI/bge-m3（文本向量化）</div>
+        </div>
+      </div>
+      <div class="arch-flow" style="margin-top:14px">
+        <div class="arch-node" style="max-width:520px">
+          <div class="t">🗄️ MySQL 8.0 持久化</div>
+          <div class="d">chat_sessions / chat_messages（会话与消息）<br>kb_documents / kb_chunks（知识库与向量）<br>analyze_records（评论分析记录）</div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="page-footer">
-    <p>《高级网页设计I》LLM应用设计实验 · 前端：原生 HTML/CSS/JavaScript · 后端：Node.js + Express</p>
+    <p>《高级网页设计I》LLM应用设计实验 · 前端：原生 HTML/CSS/JavaScript（无框架无 CDN） · 后端：Node.js + Express 中间层</p>
   </footer>
   <script src="js/common.js"></script>
 </body>

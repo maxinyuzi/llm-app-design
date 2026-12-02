@@ -1,4 +1,4 @@
-# LLM应用设计 —— RAG 知识库问答 + Harness Engineering 结构化输出
+n'n'n'n'n'n'n'n'n'nnnnnnnnnnn# LLM应用设计 —— RAG 知识库问答 + Harness Engineering 结构化输出
 
 《高级网页设计I》LLM应用设计实验项目。前后端分离架构调用大语言模型 API，后端使用 Node.js + Express 搭建中间层屏蔽 API Key 并解决跨域，前端仅使用原生 HTML/CSS/JavaScript。
 
